@@ -1,26 +1,30 @@
-##' Base function to query the iDigBio API
+##' Base function to query iDigBio records through GBIF
 ##'
 ##' This function is wrapped for media and specimen record searches. Please
 ##' consider using \code{\link{idig_search_media}} or
 ##' \code{\link{idig_search_records}} instead as they supply nice defaults to
 ##' this function depending on the type of records desired.
 ##'
+##' Searches run on GBIF with \code{rgbif::occ_search()}, limited to the
+##' iDigBio network (networkKey \code{68e8e67a-43e6-44a3-8817-dc0e6b70f973}).
 ##' Fuller documentation of parameters is in the
 ##' \code{\link{idig_search_records}} function's help.
 ##'
 ##' Exported to facilitate wrapping this package in other packages.
 ##' @title Basic searching of iDigBio records
-##' @param type string type of records to query, defaults to "records"
+##' @param type string type of records to query, "records" (default) or
+##' "media"
 ##' @param mq iDigBio media query in nested list format
 ##' @param rq iDigBio record query in nested list format
 ##' @param fields vector of fields that will be contained in the data.frame
-##' @param max_items CURRENTLY IGNORED, SEE ISSUE #33 maximum number of results
-##' allowed to be retrieved (fail-safe)
+##' @param max_items maximum number of results allowed to be retrieved
+##' (fail-safe, at most 100,000)
 ##' @param limit maximum number of results returned
 ##' @param offset number of results to skip before returning results
-##' @param sort vector of fields to use for sorting, UUID is always appended to
-##' make paging safe
-##' @param ... additional parameters
+##' @param sort vector of fields to sort the returned data.frame by. GBIF has
+##' no server-side sorting, so sorting is applied to the retrieved records.
+##' @param ... additional parameters passed to \code{rgbif::occ_search()},
+##' e.g. \code{curlopts}
 ##' @return a data frame
 ##' @author Francois Michonneau
 ##' @export
@@ -32,178 +36,84 @@
 ##'
 idig_search <- function(type = "records", mq = FALSE, rq = FALSE, fields = FALSE,
                         max_items = 100000, limit = 0, offset = 0, sort = FALSE, ...) {
-  # Construct body of request to API
-  query <- list(offset = offset)
+  type <- match.arg(type, c("records", "media"))
+  params <- rq_to_gbif(if (inherits(rq, "logical")) list() else rq)
 
-  # Force sorting by UUID so that paging will be reliable ie the 25,000th item
-  # is always the 25,000th item even when requesting the 6th page. This
-  # has been benchmarked and appears make things ~20% slower on a gigabit
-  # connection: 66s for 100,000 limit
-  if (!inherits(sort, "logical")) {
-    query[["sort"]] <- c(sort, "uuid")
-  } else {
-    query[["sort"]] <- c("uuid")
+  if (type == "media") {
+    return(search_media(params, mq, fields, max_items, limit, offset, sort, ...))
   }
 
-  if (!inherits(rq, "logical")) {
-    query$rq <- rq
+  if (inherits(fields, "logical") || (length(fields) == 1 && fields == "all")) {
+    fields <- record_fields()$idig
   }
 
-  if (!inherits(mq, "logical")) {
-    query$mq <- mq
-  }
+  res <- gbif_fetch(params,
+    max_items = max_items, limit = limit, offset = offset, ...
+  )
+  item_count <- as.integer(res$meta$count)
 
-  # Adjust fields to request from the API
-  field_lists <- build_field_lists(fields, type)
-  fields <- field_lists$fields
-  query <- append(query, field_lists$query)
-
-  if (limit > 0) {
-    query$limit <- limit
-  } else {
-    query$limit <- max_items # effectivly use iDigBio's max page size
-  }
-
-
-  # Now that limit is known, we can do this check.
-  # Don't let people ask for more than 100k results. This is combined with the
-  # later check to make sure the actual result size is less than 100k. Refer to
-  # issue #33 (https://github.com/iDigBio/ridigbio/issues/33)
-  # for a discussion about Elastic Search and the API's limits on results in
-  # their current implimentation.
-  if (max_items > 100000 || (query$offset + query$limit) > 100000) {
-    stop(paste0(
-      "You have requested more than 100,000 ",
-      " results. This functionality is currently disabled.",
-      " Please see https://github.com/iDigBio/ridigbio/issues/33"
-    ))
-  }
-
-
-  # tricks to get inside loop first time
-  m <- matrix(nrow = 0, ncol = length(fields))
-  #    res <- data.frame(res, stringsAsFactors = FALSE)
-  dat <- data.frame(m, stringsAsFactors = FALSE)
-  colnames(dat) <- fields
-  item_count <- 1
-
-  # loop until we either have all results or all results the user wants
-  while (nrow(dat) < item_count && (limit == 0 || nrow(dat) < limit)) {
-    search_results <- idig_POST(paste0("search/", type), body = query, ...)
-    # print(paste0(Sys.time(), " completed query"))
-    # Slight possibility of the number of items changing as we go due to inserts
-    # deletes at iDigBio, put this inside the loop to keep it current
-    item_count <- fmt_search_txt_to_itemCount(search_results)
-
-    if ((limit == 0 || limit > max_items) && item_count > max_items) {
-      stop(paste0(
-        "Search would return more than 100,000",
-        " results. This functionality is currently disabled.",
-        " Please see https://github.com/iDigBio/ridigbio/issues/33"
-      ))
+  sort_fields <- if (inherits(sort, "logical")) character() else sort
+  extra <- setdiff(sort_fields, fields)
+  dat <- gbif_records_to_df(res, c(fields, extra))
+  if (length(sort_fields) > 0) {
+    if (limit > 0 && item_count > nrow(dat)) {
+      warning("GBIF cannot sort on the server; only the ", nrow(dat),
+        " retrieved records were sorted.",
+        call. = FALSE
+      )
     }
-
-    dat <- plyr::rbind.fill(dat, fmt_search_txt_to_df(search_results, fields))
-
-    query$offset <- nrow(dat)
-    if (limit > 0) {
-      query$limit <- limit - nrow(dat)
-    }
+    dat <- sort_df(dat, sort_fields)
+    dat <- dat[, expand_fields(fields), drop = FALSE]
+    rownames(dat) <- NULL
   }
 
-  # Metadata as attributes on the df
+  keys <- if (is.null(res$data)) character() else res$data$datasetKey
   a <- attributes(dat)
   a[["itemCount"]] <- item_count
-  a[["attribution"]] <- fmt_search_txt_to_attribution(search_results)
+  a[["attribution"]] <- build_attribution(keys)
   attributes(dat) <- a
-
   dat
 }
 
-fmt_search_txt_to_attribution <- function(txt) {
-  httr::content(txt)[["attribution"]]
-}
-
-fmt_search_txt_to_itemCount <- function(txt) {
-  httr::content(txt)$itemCount
-}
-
-fmt_search_txt_to_df <- function(txt, fields) {
-  # Check returned results for common errors
-  if (!exists("items", httr::content(txt))) {
-    stop("Returned results do not contain any content")
+search_media <- function(params, mq, fields, max_items, limit, offset, sort,
+                         ...) {
+  mq_gbif <- mq_to_gbif(if (inherits(mq, "logical")) list() else mq)
+  if (isTRUE(attr(mq_gbif$params, "no_match"))) attr(params, "no_match") <- TRUE
+  for (nm in names(mq_gbif$params)) {
+    params[[nm]] <- mq_gbif$params[[nm]]
   }
 
-  # Before continuing to add error handling, let's settle on a pattern.
-
-  search_items <- jsonlite::fromJSON(httr::content(txt, as = "text"))[["items"]]
-  res <- data.frame(search_items[["indexTerms"]],
-    search_items[["data"]],
-    stringsAsFactors = FALSE
+  res <- gbif_fetch(params,
+    max_items = max_items, limit = limit, offset = offset, ...
   )
+  dat <- gbif_media_to_df(res)
 
-  # Append "data." to the data field names. Also, for some reason ":" gets
-  # changed to "." in the data field names when making the df. Need the if
-  # statements because helpfully paste0("str", NULL) => "str".
-  n <- c()
-  if (length(names(search_items[["indexTerms"]])) > 0) {
-    n <- c(n, names(search_items[["indexTerms"]]))
-  }
-  if (length(names(search_items[["data"]])) > 0) {
-    n <- c(n, paste0("data.", names(search_items[["data"]])))
-  }
-  colnames(res) <- n
-
-  # Fixup geopoint into two fields for convenience
-  # Doing this inside here because the rbind.fill function seems to pack
-  # list fields into nested lists in the last record of the first df made. It's
-  # weird. Would be nicer to do this outside the paging loop otherwise.
-  if ("geopoint" %in% colnames(res)) {
-    res[["geopoint.lon"]] <- res[["geopoint"]][[1]]
-    res[["geopoint.lat"]] <- res[["geopoint"]][[2]]
-    res$geopoint <- NULL
+  for (f in names(mq_gbif$filters)) {
+    dat <- dat[tolower(dat[[f]]) %in% tolower(mq_gbif$filters[[f]]), ,
+      drop = FALSE
+    ]
   }
 
-  res
-}
-
-
-##' Build fields and fields_exclude for queries.
-##'
-##' Given the desired fields to be returned, intelligently add an exclusion for
-##' the data array if warranted and handle the "all" keyword. And do so without
-##' setting both fields and fields_exclude due to fact that the API will return
-##' wrong results if are passed. This is still posssible if the user
-##' deliberately sets both. Not exported.
-##' @param fields character vector of fields user wants returned
-##' @param type type of records to get fields for
-##' @return list list with fields key for df fields and query key for parameters
-##' to be merged with the query sent
-build_field_lists <- function(fields, type) {
-  ret <- list()
-  ret$query <- list()
-  # Here Alex says to eat "all" rather than pass it through to the API
-  fields_eq_all <- length(fields) == 1 && fields == "all"
-  if (inherits(fields, "character") && !fields_eq_all && length(fields) > 0) {
-    ret$fields <- fields
-    ret$query$fields <- fields
-  } else {
-    # When a field parameter is passed then the un-requested raw data is
-    # already dropped because it's not a requested field. When no field
-    # parameter is passed then drop it manually since by default we will not
-    # return data fields and this saves significant transfer.
-    ret$query$fields_exclude <- c("data", "indexData")
-    # Load up all fields possible
-    ret$fields <- names(idig_meta_fields(type = type, subset = "indexed"))
+  all_fields <- media_fields()$idig
+  if (inherits(fields, "logical") || (length(fields) == 1 && fields == "all")) {
+    fields <- all_fields
   }
-
-  # Fixup geopoint into two fields. There is also a parallel fixup inside the
-  # fmt_search_txt_to_df() function. Preserve field order that the user
-  # specified.
-  if ("geopoint" %in% ret[["fields"]]) {
-    i <- match("geopoint", ret[["fields"]])
-    ret[["fields"]][[i]] <- "geopoint.lon"
-    ret[["fields"]] <- append(ret[["fields"]], "geopoint.lat", i)
+  missing <- setdiff(fields, all_fields)
+  if (length(missing) > 0) {
+    stop("Media field(s) not available from GBIF: ",
+      paste(missing, collapse = ", "),
+      call. = FALSE
+    )
   }
-  ret
+  if (!inherits(sort, "logical")) dat <- sort_df(dat, sort)
+  if (limit > 0 && nrow(dat) > limit) dat <- dat[seq_len(limit), , drop = FALSE]
+  dat <- dat[, fields, drop = FALSE]
+  rownames(dat) <- NULL
+
+  keys <- if (is.null(res$data)) character() else res$data$datasetKey
+  a <- attributes(dat)
+  a[["itemCount"]] <- as.integer(res$meta$count)
+  a[["attribution"]] <- build_attribution(keys)
+  attributes(dat) <- a
+  dat
 }

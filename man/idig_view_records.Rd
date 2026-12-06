@@ -7,12 +7,16 @@
 idig_view_records(uuid, ...)
 }
 \arguments{
-\item{uuid}{uuid of specimen record}
+\item{uuid}{GBIF occurrence key of the specimen record (the \code{uuid}
+column returned by \code{\link{idig_search_records}})}
 
-\item{...}{additional parameters}
+\item{...}{additional parameters passed to \code{rgbif::occ_search()}}
 }
 \value{
-nested list of data
+nested list with \code{uuid}, \code{type}, \code{data} (the
+verbatim Darwin Core record as published, names prefixed with "dwc:"),
+\code{indexTerms} (the record in iDigBio field names) and
+\code{attribution} (the GBIF dataset)
 }
 \description{
 View individual specimen records.

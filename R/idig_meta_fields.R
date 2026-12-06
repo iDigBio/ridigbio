@@ -1,39 +1,49 @@
 ##' List of fields in iDigBio.
 ##'
-##' Return a list of media or specimen fields that are contained in iDigBio.
+##' Return a list of media or specimen fields that can be returned and
+##' searched. Indexed fields use the iDigBio field names; each entry gives the
+##' iDigBio type and the GBIF field it comes from. Raw fields are Darwin Core
+##' terms as published to GBIF and are requested as \code{"data.dwc:<term>"}.
 ##' @title meta fields endpoint
 ##' @param type string type of fields to return, defaults to "records"
 ##' @param subset set of fields to return, "indexed", "raw", or unset for all
-##' @param ... additional parameters
+##' @param ... ignored, kept for compatibility
 ##' @return list of fields of the requested type
 ##' @author Matthew Collins
 ##' @export
 idig_meta_fields <- function(type = "records", subset = FALSE, ...) {
-  # This passes through an empty list to get around idig_POST's requirement that
-  # rq be present For full API compatability, the post should be completely
-  # empty if the user doesn't specify anything
-  query <- list()
-
-  view_results <- idig_GET(paste0("meta/fields/", type), ...)
-
-  if (subset == "indexed") {
-    fmt_metafields_txt_to_indexed(view_results)
-  } else if (subset == "raw") {
-    fmt_metafields_txt_to_raw(view_results)
+  type <- match.arg(type, c("records", "media"))
+  if (type == "records") {
+    rf <- record_fields()
+    indexed <- lapply(seq_len(nrow(rf)), function(i) {
+      list(
+        type = rf$type[i], fieldName = rf$idig[i], gbif = rf$gbif[i],
+        searchable = rf$q[i] != "none", summarizable = !is.na(rf$facet[i])
+      )
+    })
+    names(indexed) <- rf$idig
+    raw_terms <- paste0("dwc:", RAW_DWC_TERMS)
   } else {
-    fmt_metafields_txt_to_list(view_results)
+    mf <- media_fields()
+    mf <- mf[!grepl("^data\\.", mf$idig), ]
+    indexed <- lapply(seq_len(nrow(mf)), function(i) {
+      list(type = mf$type[i], fieldName = mf$idig[i], gbif = mf$gbif[i])
+    })
+    names(indexed) <- mf$idig
+    raw_terms <- c(
+      "ac:accessURI", "dcterms:format", "dcterms:type", "dcterms:title",
+      "dcterms:description", "dcterms:creator", "dcterms:rightsHolder",
+      "dcterms:license", "dcterms:references", "dcterms:created"
+    )
   }
-}
+  raw <- lapply(raw_terms, function(t) list(type = "string", fieldName = t))
+  names(raw) <- raw_terms
 
-fmt_metafields_txt_to_indexed <- function(txt) {
-  f <- httr::content(txt)
-  f[-match(c("data", "indexData"), names(f))]
-}
-
-fmt_metafields_txt_to_raw <- function(txt) {
-  httr::content(txt)[["data"]]
-}
-
-fmt_metafields_txt_to_list <- function(txt) {
-  httr::content(txt)
+  if (identical(subset, "indexed")) {
+    indexed
+  } else if (identical(subset, "raw")) {
+    raw
+  } else {
+    c(indexed, list(data = raw))
+  }
 }

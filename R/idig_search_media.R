@@ -1,50 +1,51 @@
-##' Function to query the iDigBio API for media records
+##' Function to query iDigBio media records (served through GBIF)
 ##'
 ##' Also see \code{\link{idig_search_records}} for the full examples of all the
 ##' parameters related to searching iDigBio.
 ##'
 ##' Wraps \code{\link{idig_search}} to provide defaults specific to searching
-##' media records. Using this function instead of \code{\link{idig_search}}
-##' directly is recommened. Record queries and media queries objects are allowed
+##' media records. Record queries and media queries objects are allowed
 ##' (rq and mq parameters) and media records returned will match the
 ##' requirements of both.
 ##'
-##' This function defaults to returning all indexed media record fields.
+##' GBIF stores media as part of each occurrence, so this function searches
+##' iDigBio occurrences on GBIF that have media and returns one row per media
+##' item. Supported \code{mq} fields are \code{mediatype} ("images",
+##' "sounds", "video"), \code{records} (GBIF occurrence keys),
+##' \code{recordset} (GBIF dataset keys), and \code{format}, \code{uuid},
+##' \code{accessuri}, \code{rights} and \code{webstatement}, which are
+##' matched after download. \code{limit}, \code{offset} and
+##' \code{max_items} count occurrences, and the \code{itemCount} attribute
+##' is the number of matching occurrences with media.
+##'
+##' This function defaults to returning all media fields.
 ##' @title Searching of iDigBio media records
 ##' @param mq iDigBio media query in nested list format
 ##' @param rq iDigBio record query in nested list format
 ##' @param fields vector of fields that will be contained in the data.frame,
-##' defaults to "all" which is all indexed fields
+##' defaults to "all" which is all media fields
 ##' @param max_items maximum number of results allowed to be retrieved (fail
 ##' -safe)
 ##' @param limit maximum number of results returned
 ##' @param offset number of results to skip before returning results
-##' @param sort vector of fields to use for sorting, UUID is always appended to
-##' make paging safe
-##' @param ... additional parameters
+##' @param sort vector of fields to sort the returned data.frame by
+##' @param ... additional parameters passed to \code{rgbif::occ_search()}
 ##' @return A data frame with fields requested or the following default fields: 
 ##' \itemize{  
+##' \item{uuid: the media URL (GBIF has no separate media identifier).}
 ##' \item{[accessuri](https://ac.tdwg.org/termlist/#ac_accessURI) }  
-##' \item{datemodified: Date last modified, which is assigned by iDigBio.}   
-##' \item{dqs: Data quality score assigned by iDigBio.}   
-##' \item{etag: Tag assigned by iDigBio.}         
-##' \item{flags: Data quality flag assigned by iDigBio.}          
 ##' \item{[format](https://purl.org/dc/terms/format) }          
-##' \item{hasSpecimen: TRUE or FALSE, indicates if there is an associated record for this media.}          
-##' \item{[licenselogourl](https://ac.tdwg.org/termlist/#ac_licenseLogoURL)}          
-##' \item{mediatype: Media object type.}          
-##' \item{[modified](https://purl.org/dc/terms/modified)}          
-##' \item{recordids: List of UUID for associated records.}          
-##' \item{records: UUID for the associated record.}          
-##' \item{recordset: Record set ID assigned by iDigBio.}          
+##' \item{[type](https://purl.org/dc/terms/type): StillImage, Sound or MovingImage.}          
+##' \item{mediatype: images, sounds or video.}          
 ##' \item{[rights](https://purl.org/dc/terms/rights)}          
-##' \item{[tag](https://rs.tdwg.org/ac/terms/tag)}           
-##' \item{[type](https://purl.org/dc/terms/type)}          
-##' \item{uuid: Unique identifier assigned by iDigBio.}          
-##' \item{version: Media record version assigned by iDigBio.}          
 ##' \item{[webstatement](https://developer.adobe.com/xmp/docs/XMPNamespaces/xmpRights/)}          
-##' \item{xpixels: As defined by EXIF, x dimension in pixel.}          
-##' \item{ypixels: As defined by EXIF,y dimension in pixels.}        
+##' \item{records: GBIF occurrence key of the associated record; matches
+##' the uuid column of \\code{\\link{idig_search_records}}.}          
+##' \item{recordset: GBIF dataset key.}          
+##' \item{data.ac:accessURI, data.dcterms:format, data.dcterms:type,
+##' data.dcterms:title, data.dcterms:description, data.dcterms:creator,
+##' data.dcterms:rightsHolder, data.dcterms:license, data.dcterms:references,
+##' data.dcterms:created: the media fields as published to GBIF.}
 ##' }
 ##' 
 ##' @author Matthew Collins
@@ -53,7 +54,7 @@
 ##' # Searching for media using a query on related specimen information - first
 ##' # 10 media records with image URIs related to a specimen in the genus Acer:
 ##' df <- idig_search_media(rq=list(genus="acer"),
-##'                         mq=list("data.ac:accessURI"=list("type"="exists")),
+##'                         mq=list(mediatype="images"),
 ##'                         fields=c("uuid","data.ac:accessURI"), limit=10)
 ##' }
 ##' @export
@@ -63,7 +64,7 @@ idig_search_media <- function(mq = FALSE, rq = FALSE, fields = FALSE,
                               ...) {
   DEFAULT_FIELDS <- "all"
 
-  if (!(length(rq) > 0) && !(length(rq) > 0)) {
+  if (!(length(mq) > 0) && !(length(rq) > 0)) {
     stop("mq or rq must not be 0 length")
   }
 

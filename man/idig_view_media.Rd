@@ -7,18 +7,21 @@
 idig_view_media(uuid, ...)
 }
 \arguments{
-\item{uuid}{uuid of media record}
+\item{uuid}{GBIF occurrence key of the specimen record}
 
-\item{...}{additional parameters}
+\item{...}{additional parameters passed to \code{rgbif::occ_search()}}
 }
 \value{
-nested list of data
+list with one element per media item, each a list of the media
+fields described in \code{\link{idig_search_media}}
 }
 \description{
 View individual media records.
 }
 \details{
-View all information about a specific media record.
+View the media attached to a specimen record. GBIF has no stand-alone
+media records, so media are looked up by the GBIF occurrence key of the
+specimen they belong to.
 }
 \author{
 Matthew Collins

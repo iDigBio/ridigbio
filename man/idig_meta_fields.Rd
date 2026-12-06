@@ -11,7 +11,7 @@ idig_meta_fields(type = "records", subset = FALSE, ...)
 
 \item{subset}{set of fields to return, "indexed", "raw", or unset for all}
 
-\item{...}{additional parameters}
+\item{...}{ignored, kept for compatibility}
 }
 \value{
 list of fields of the requested type
@@ -20,7 +20,10 @@ list of fields of the requested type
 List of fields in iDigBio.
 }
 \details{
-Return a list of media or specimen fields that are contained in iDigBio.
+Return a list of media or specimen fields that can be returned and
+searched. Indexed fields use the iDigBio field names; each entry gives the
+iDigBio type and the GBIF field it comes from. Raw fields are Darwin Core
+terms as published to GBIF and are requested as \code{"data.dwc:<term>"}.
 }
 \author{
 Matthew Collins

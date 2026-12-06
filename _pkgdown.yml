@@ -4,17 +4,17 @@ template:
   params:
     ganalytics: G-87H3DWSJHN
 reference:
-- title: Accessing the Record API
+- title: Specimen records
   desc: |
-    Obtain, count, summarize, and view specimen records.
+    Obtain, count, summarize, and view iDigBio specimen records (served by GBIF).
   contents:
   - idig_search_records
   - idig_count_records
   - idig_top_records
   - idig_view_records
-- title: Accessing the Media API
+- title: Media records
   desc: |
-    Obtain, count, summarize, and view media records.
+    Obtain, count, summarize, and view media attached to iDigBio specimen records.
   contents:
   - idig_search_media
   - idig_count_media
@@ -22,24 +22,21 @@ reference:
   - idig_view_media
 - title: Other Helpful Functions
   desc: |
-    Search, identify fields, and identify the API version with these functions.
+    Search, identify fields, and build attribution tables with these functions.
   contents:
   - idig_search
-  - build_field_lists
   - idig_meta_fields
-  - idig_version
+  - idig_build_attrib
 - title: Internal Functions
   desc: |
-    Functions that are used to streamline the above functions.
+    Functions that translate queries and results between iDigBio's format and GBIF.
   contents:
-  - idig_GET
-  - idig_POST
-  - idig_build_attrib
-  - idig_check
-  - idig_check_error
-  - idig_parse
-  - idig_url
-  - idig_validate
+  - gbif_occ_search
+  - rq_to_gbif
+  - mq_to_gbif
+  - gbif_records_to_df
+  - gbif_media_to_df
+  - build_attribution
   - ignore_unused_imports
   - ridigbio
 articles:

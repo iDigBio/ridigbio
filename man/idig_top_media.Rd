@@ -15,7 +15,7 @@ idig_top_media(rq = FALSE, mq = FALSE, top_fields = FALSE, count = 0, ...)
 
 \item{count}{maximum number of results to return, capped at 1000}
 
-\item{...}{additional parameters}
+\item{...}{additional parameters passed to \code{rgbif::occ_search()}}
 }
 \value{
 nested list of field values with counts of media records
@@ -29,6 +29,10 @@ in the fields passed. This operates similarly to a SELECT DISTINCT count(
 field_name) query in SQL. When multiple fields are passed, the summaries are
 nested eg fields=c("country", "genus") would result in counting the top 10
 genera in each of the top 10 countries for a total of 100 counts.
+
+Counts are of specimen records with media (see
+\code{\link{idig_count_media}}). \code{top_fields} can be any field
+supported by \code{\link{idig_top_records}}, plus \code{mediatype}.
 }
 \author{
 Matthew Collins

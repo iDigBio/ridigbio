@@ -9,11 +9,13 @@ idig_top_records(rq = FALSE, top_fields = FALSE, count = 0, ...)
 \arguments{
 \item{rq}{iDigBio record query in nested list format}
 
-\item{top_fields}{vector of field names to summarize by}
+\item{top_fields}{vector of field names to summarize by, defaults to
+"scientificname"}
 
-\item{count}{maximum number of results to return, capped at 1000}
+\item{count}{maximum number of results to return, defaults to 10 and is
+capped at 1000}
 
-\item{...}{additional parameters}
+\item{...}{additional parameters passed to \code{rgbif::occ_search()}}
 }
 \value{
 nested list of field values with counts of specimen records
@@ -28,6 +30,17 @@ count(field_name) query in SQL. When multiple fields are passed, the
 summaries are nested eg fields=c("country", "genus") would result in
 counting the top 10 genera in each of the top 10 countries for a total of
 100 counts.
+
+Summaries use GBIF facets. Taxon summaries (\code{kingdom} to
+\code{genus}) are based on the GBIF Backbone taxonomy, and
+\code{scientificname} values include the authorship as GBIF reports it.
+Nested summaries make one GBIF request per value, so keep \code{count}
+small when nesting.
+}
+\examples{
+\dontrun{
+idig_top_records(rq = list(genus = "acer"), top_fields = "country")
+}
 }
 \author{
 Matthew Collins
