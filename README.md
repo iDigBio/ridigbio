@@ -3,7 +3,14 @@
 [![Build Status](https://api.travis-ci.com/iDigBio/ridigbio.svg?branch=master)](https://app.travis-ci.com/github/iDigBio/ridigbio)
 
 
-**ridigbio** is an R package to access [iDigBio](https://www.idigbio.org/) (Integrated Digitized Biocollections). 
+**ridigbio** is an R package to access [iDigBio](https://www.idigbio.org/) (Integrated Digitized Biocollections) specimen records.
+
+Since version 0.5.0 the records are retrieved from [GBIF](https://www.gbif.org/) with
+[rgbif](https://docs.ropensci.org/rgbif/), limited to the
+[iDigBio network](https://www.gbif.org/network/68e8e67a-43e6-44a3-8817-dc0e6b70f973),
+and returned with the same functions and iDigBio field names as before. Record
+identifiers (`uuid`, `recordset`) are now GBIF occurrence and dataset keys. See
+`NEWS.md` for the full list of changes.
 
 ## Installation
 
@@ -40,14 +47,14 @@ sudo apt install libcurl4
 ## Getting Started
 There are several articles that can help get you started:
 
-* [Introduction to ridigbio](https://idigbio.github.io/ridigbio/articles/BasicUsage.html)
-* [Record API Demo](https://idigbio.github.io/ridigbio/articles/RecordAPIDemo.html)
-* [Media API Demo](https://idigbio.github.io/ridigbio/articles/MediaAPIDemo.html)
-* [Fields in ridigibio](https://idigbio.github.io/ridigbio/articles/Fields.html)
-* [Tissue Samples Locator Demo](https://idigbio.github.io/ridigbio/articles/FindTissue.html)
-* [Identification of Modified Data](https://idigbio.github.io/ridigbio/articles/ModifiedDataID.html)
-* [Identification of Suspicious Coordinates](https://idigbio.github.io/ridigbio/articles/BadCoordinateID.html)
-* [Identification of Data Flags](https://idigbio.github.io/ridigbio/articles/IDDataFlags.html)
+* Introduction to ridigbio: `vignette("BasicUsage", package = "ridigbio")`
+* Record API Demo: `vignette("RecordAPIDemo", package = "ridigbio")`
+* Media API Demo: `vignette("MediaAPIDemo", package = "ridigbio")`
+* Fields in ridigbio: `vignette("Fields", package = "ridigbio")`
+* Tissue Samples Locator Demo: `vignette("FindTissue", package = "ridigbio")`
+* Identification of Modified Data: `vignette("ModifiedDataID", package = "ridigbio")`
+* Identification of Suspicious Coordinates: `vignette("BadCoordinateID", package = "ridigbio")`
+* Identification of Data Flags: `vignette("IDDataFlags", package = "ridigbio")`
 
 
 Most iDigBio users are interested in downloading occurrence records:
@@ -56,6 +63,13 @@ Most iDigBio users are interested in downloading occurrence records:
 library("ridigbio")
 idig_search_records(rq=list(genus="galax"))
 idig_search_records(rq=list(family="diapensiaceae"), limit=1000)
+idig_count_records(rq=list(scientificname="galax urceolata"))
+```
+
+For more than 100,000 records, use a GBIF download:
+
+```r
+rgbif::occ_download(rgbif::pred("networkKey", "68e8e67a-43e6-44a3-8817-dc0e6b70f973"), ...)
 ```
 # Meta
 

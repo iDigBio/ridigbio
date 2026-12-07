@@ -1,3 +1,35 @@
+ridigbio 0.5.0
+===========
+### Breaking changes
+* ridigbio now gets its data from GBIF through the rgbif package instead of the
+  iDigBio search API. Searches are limited to the iDigBio network on GBIF
+  (networkKey `68e8e67a-43e6-44a3-8817-dc0e6b70f973`). Function names,
+  arguments and the iDigBio field names in results are unchanged.
+* `uuid` is now the GBIF occurrence key and `recordset` the GBIF dataset key.
+  iDigBio UUIDs cannot be searched or viewed.
+* Queries (`rq`) are translated to GBIF search parameters. Taxon fields become
+  a GBIF `scientificName` search (child taxa and synonyms included; only the
+  most specific taxon is used), countries are sent as ISO codes, and vectors
+  are OR searches. Fields and query types GBIF cannot search, such as `county`
+  or `prefix`, stop with an error instead of returning different results.
+* `sort` is applied to the retrieved records, since GBIF has no sorting.
+* Media come from the media attached to each GBIF occurrence: `uuid` is the
+  media URL, media counts are counts of records with media, and
+  `idig_view_media()` takes the occurrence key of a specimen.
+* `idig_top_records()` uses GBIF facets; taxon summaries use the GBIF Backbone.
+* Data-quality fields that only iDigBio calculated (e.g. `dqs`) are no longer
+  available; `flags` holds GBIF issue codes.
+* `flags`, `recordids` and `mediarecords` are lists of character vectors, as
+  in the iDigBio API; media `records` is a plain column of occurrence keys.
+* Attribution now includes each dataset's contacts, and dataset details for
+  the whole iDigBio network are fetched in one request and cached.
+  `options(ridigbio.attribution = FALSE)` skips them.
+* The vignettes were rewritten for GBIF. Comparisons of provider and
+  aggregator values use each record's verbatim version from
+  `rgbif::occ_get_verbatim()`.
+* The internal HTTP helpers (`idig_GET()`, `idig_POST()`, `idig_url()`, ...)
+  were removed. httr and jsonlite are no longer dependencies.
+
 ridigbio 0.4.1
 ===========
 ### Fixes

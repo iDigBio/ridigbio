@@ -9,18 +9,22 @@ idig_count_media(rq = FALSE, mq = FALSE, ...)
 \arguments{
 \item{rq}{iDigBio record query in nested list format}
 
-\item{mq}{iDigBio media query in nested list format}
+\item{mq}{iDigBio media query in nested list format (see
+\code{\link{idig_search_media}}; fields matched after download are
+ignored here)}
 
-\item{...}{additional parameters}
+\item{...}{additional parameters passed to \code{rgbif::occ_search()}}
 }
 \value{
-count of media records matching the query(s)
+count of records with media matching the query(s)
 }
 \description{
 Count media records matching a query.
 }
 \details{
-Quickly return a count of the media records matching the query(s) provided.
+Quickly return a count matching the query(s) provided. GBIF counts
+occurrences rather than individual media files, so this is the number of
+matching iDigBio specimen records that have media.
 }
 \author{
 Matthew Collins

@@ -1,31 +1,21 @@
 ##' Count media records matching a query.
 ##'
-##' Quickly return a count of the media records matching the query(s) provided.
+##' Quickly return a count matching the query(s) provided. GBIF counts
+##' occurrences rather than individual media files, so this is the number of
+##' matching iDigBio specimen records that have media.
 ##' @title Count media endpoint
 ##' @param rq iDigBio record query in nested list format
-##' @param mq iDigBio media query in nested list format
-##' @param ... additional parameters
-##' @return count of media records matching the query(s)
+##' @param mq iDigBio media query in nested list format (see
+##' \code{\link{idig_search_media}}; fields matched after download are
+##' ignored here)
+##' @param ... additional parameters passed to \code{rgbif::occ_search()}
+##' @return count of records with media matching the query(s)
 ##' @author Matthew Collins
 ##' @export
 idig_count_media <- function(rq = FALSE, mq = FALSE, ...) {
-  # This passes through an empty list to get around idig_POST's requirement that
-  # rq be present For full API compatability, the post should be completely
-  # empty if the user doesn't specify anything
-  query <- list()
-
-  if (inherits(rq, "list") && length(rq) > 0) {
-    query$rq <- rq
-  }
-
-  if (inherits(mq, "list") && length(mq) > 0) {
-    query$mq <- mq
-  }
-
-  view_results <- idig_POST("summary/count/media", body = query, ...)
-  fmt_countmedia_txt_to_num(view_results)
-}
-
-fmt_countmedia_txt_to_num <- function(txt) {
-  httr::content(txt)[["itemCount"]]
+  params <- rq_to_gbif(if (inherits(rq, "list")) rq else list())
+  mq_gbif <- mq_to_gbif(if (inherits(mq, "list")) mq else list())
+  if (isTRUE(attr(mq_gbif$params, "no_match"))) attr(params, "no_match") <- TRUE
+  for (nm in names(mq_gbif$params)) params[[nm]] <- mq_gbif$params[[nm]]
+  gbif_count(params, ...)
 }

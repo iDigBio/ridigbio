@@ -9,7 +9,7 @@ idig_count_records(rq = FALSE, ...)
 \arguments{
 \item{rq}{iDigBio record query in nested list format}
 
-\item{...}{additional parameters}
+\item{...}{additional parameters passed to \code{rgbif::occ_search()}}
 }
 \value{
 count of specimen records matching the query(s)
@@ -18,8 +18,13 @@ count of specimen records matching the query(s)
 Count specimen records matching a query.
 }
 \details{
-Quickly return a count of the specimen records matching the query(s)
-provided.
+Quickly return a count of the iDigBio specimen records on GBIF matching
+the query provided.
+}
+\examples{
+\dontrun{
+idig_count_records(rq = list(scientificname = "galax urceolata"))
+}
 }
 \author{
 Matthew Collins

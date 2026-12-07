@@ -27,15 +27,15 @@ limited set returned by default, use "all" to get all indexed fields}
 
 \item{offset}{number of results to skip before returning results}
 
-\item{sort}{vector of fields to use for sorting, UUID is always appended to
-make paging safe}
+\item{sort}{vector of fields to sort the returned data.frame by (sorting
+is done locally on the retrieved records)}
 
-\item{...}{additional parameters}
+\item{...}{additional parameters passed to \code{rgbif::occ_search()}}
 }
 \value{
 A data frame with fields requested or the following default fields:
 \itemize{
-\item{UUID: Unique identifier assigned by iDigBio.}
+\item{uuid: GBIF occurrence key.}
 \item{\href{https://dwc.tdwg.org/list/#dwc_occurrenceID}{occurrenceID}}
 \item{\href{https://rs.tdwg.org/dwc/terms/catalogNumber}{catalognumber}}
 \item{\href{https://rs.tdwg.org/dwc/terms/family}{family} - may be reassigned by iDigBio}
@@ -43,97 +43,76 @@ A data frame with fields requested or the following default fields:
 \item{\href{https://rs.tdwg.org/dwc/terms/scientificName}{scientificname} - may be reassigned by iDigBio}
 \item{\href{https://rs.tdwg.org/dwc/terms/country}{country} - may be modified by iDigBio}
 \item{\href{https://rs.tdwg.org/dwc/terms/stateProvince}{stateprovince} }
-\item{geopoint: Assigned by iDigBio.}
+\item{geopoint: GBIF decimalLongitude/decimalLatitude, returned as
+geopoint.lon and geopoint.lat.}
 \item{\href{https://dwc.tdwg.org/list/#dwc_eventDate}{data.dwc:eventDate}}
 \item{\href{https://dwc.tdwg.org/list/#dwc_year}{data.dwc:year}}
 \item{\href{https://dwc.tdwg.org/list/#dwc_month}{data.dwc:month}}
 \item{\href{https://dwc.tdwg.org/list/#dwc_day}{data.dwc:day}}
-\item{datecollected: May be reassigned by iDigBio, \href{https://github.com/iDigBio/idb-backend/issues/229}{see more here}}
-\item{collector: Assigned by iDigBio.}
-\item{recordset: Assigned by iDigBio.}
+\item{collector: GBIF recordedBy.}
+\item{recordset: GBIF dataset key.}
 }
 }
 \description{
-Function to query the iDigBio API for specimen records
+Function to query iDigBio specimen records (served through GBIF)
 }
 \details{
 Wraps \code{\link{idig_search}} to provide defaults specific to searching
 specimen records. Using this function instead of \code{\link{idig_search}}
 directly is recommened.
 
-Queries need to be specified as a nested list structure that will serialize
-to an iDigBio query object's JSON as expected by the iDigBio API:
-\url{https://github.com/iDigBio/idigbio-search-api/wiki/Query-Format}
-
-As an example, the first sample query looks like this in JSON in the API
-documentation:
+iDigBio records are retrieved from GBIF with \code{rgbif::occ_search()},
+restricted to the iDigBio network
+(networkKey \code{68e8e67a-43e6-44a3-8817-dc0e6b70f973}). Queries keep the
+iDigBio nested list format and are translated to GBIF search parameters:
 \preformatted{
-{
-  "scientificname": {
-    "type": "exists"
-  },
-  "family": "asteraceae"
+rq <- list("scientificname" = list("type" = "exists"),
+           "family" = "asteraceae")
 }
+\itemize{
+\item Taxon fields (\code{kingdom}, \code{phylum}, \code{class},
+\code{order}, \code{family}, \code{genus}, \code{scientificname}, and
+\code{genus} + \code{specificepithet}) become a GBIF \code{scientificName}
+search, which includes child taxa and synonyms. Only the most specific
+taxon is used.
+\item \code{country} accepts country names or ISO codes; it is sent to GBIF
+as a 2-letter code.
+\item A vector of values is an OR search, as in iDigBio.
+\item Supported query types: \code{exists}/\code{missing} on
+\code{geopoint}, \code{geo_bounding_box}, \code{geo_distance},
+\code{range} (dates and numbers) and \code{fulltext}.
+\item Raw fields such as \code{"data.dwc:year"} are searched with the
+matching GBIF parameter when one exists, otherwise with a full-text search
+(with a warning).
+\item Unsupported fields or query types stop with an error rather than
+silently returning different results.
 }
+See \code{\link{idig_meta_fields}} for the supported fields.
 
-To rewrite this in R for use as the rq parameter to
-\code{idig_search_records} or \code{idig_search_media}, it would look like
-this:
-\preformatted{
-rq <- list("scientificname"=list("type"="exists"),
-           "family"="asteraceae"
-           )
-}
-An example of a more complex JSON query with nested structures:
-\preformatted{
-{
-  "geopoint": {
-   "type": "geo_bounding_box",
-   "top_left": {
-     "lat": 19.23,
-     "lon": -130
-    },
-    "bottom_right": {
-      "lat": -45.1119,
-      "lon": 179.99999
-    }
-   }
- }
-}
+Returned \code{"data.dwc:<term>"} fields hold the value of that Darwin
+Core term in GBIF's search results, which for most terms is GBIF's
+interpreted value rather than the verbatim value the provider sent. Use
+\code{\link{idig_view_records}} to see a record's verbatim data.
+\code{flags} holds GBIF issue names (e.g. "coordinate_rounded"); a few
+iDigBio flags such as "rev_geocode_flip" can still be searched and are
+matched to the equivalent GBIF issue.
 
-To rewrite this in R for use as the rq parameter, use nested calls to the
-list() function:
-\preformatted{
-rq <- list(geopoint=list(
-                         type="geo_bounding_box",
-                         top_left=list(lat=19.23, lon=-130),
-                         bottom_right=list(lat=-45.1119, lon= 179.99999)
-                        )
-           )
-}
+Identifiers come from GBIF: \code{uuid} is the GBIF occurrence key and
+\code{recordset} is the GBIF dataset key. iDigBio UUIDs cannot be used.
 
-See the Examples section below for more samples of simpler and more complex
-queries. Please refer to the API documentation for the full functionality
-availible in queries.
+All matching results are returned up to the max_items cap (default
+100,000), which is also the most GBIF will page through. For larger
+requests use \code{rgbif::occ_download()} with the iDigBio networkKey.
+Use \code{\link{idig_count_records}} to find out how many records a query
+will return; it is fast.
 
-All matching results are returned up to the max_items cap (default 100,000).
-If more results are wanted, a higher max_items can be passed as an option.
-This API loads records 5,000 at a time using HTTP so performance with large
-sets of data is not very good. Expect result sets over 50,000 records to
-take tens of minutes. You can use the \code{\link{idig_count_records}} or
-\code{\link{idig_count_media}} functions to find out how many records a
-query will return; these are fast.
-
-The iDigBio API will only return 5,000 records at a time but this function
-will automatically page through the results and return them all. Limit
-and offset are availible if manual paging of results is needed though the
-max_items cap still applies. The item count comes from the results header
-not the count of actual records in the limit/offset window.
+Limit and offset are availible if manual paging of results is needed
+though the max_items cap still applies. The item count comes from the
+results header not the count of actual records in the limit/offset window.
 
 Return is a data.frame containing the requested fields (or the default
-fields). The columns in the data frame are untyped and no factors are pre-
-built. Attribution and other metadata is attached to the dataframe in the
-data.frame's attributes. (I.e. \code{attributes(df)})
+fields). Attribution (one entry per GBIF dataset) and the total item count
+are attached to the data.frame's attributes. (I.e. \code{attributes(df)})
 }
 \examples{
 \dontrun{
@@ -146,10 +125,9 @@ idig_search_records(rq=list(genus="acer"), limit=10)
 idig_search_records(rq=list("hasImage"="true", genus="acer"),
             fields=c("uuid", "data.dwc:verbatimLatitude"), limit=100)
 
-# Searching inside a raw data field for a string, note that raw data fields
-# are searched as full text, indexed fields are search with exact matches:
-
-idig_search_records(rq=list("data.dwc:dynamicProperties"="parasite"),
+# Full-text search, returning a raw Darwin Core field:
+idig_search_records(rq=list(genus="acer",
+                            "data.dwc:dynamicProperties"="parasite"),
             fields=c("uuid", "data.dwc:dynamicProperties"), limit=100)
 
 # Retriving a data.frame for use with MaxEnt. Notice geopoint is expanded

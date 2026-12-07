@@ -3,15 +3,14 @@
 \docType{package}
 \name{ridigbio-package}
 \alias{ridigbio-package}
-\title{ridigbio: Interface to the iDigBio Data API}
+\title{ridigbio: Interface to iDigBio Specimen Data via GBIF}
 \description{
-An interface to iDigBio's search API that allows downloading specimen records. Searches are returned as a data.frame. Other functions such as the metadata end points return lists of information. iDigBio is a US project focused on digitizing and serving museum specimen collections on the web. See \url{https://www.idigbio.org} for information on iDigBio.
+An interface for searching and downloading iDigBio specimen and media records. Records are retrieved from the Global Biodiversity Information Facility (GBIF) through 'rgbif', limited to the iDigBio network, and returned with iDigBio's field names as a data.frame. Other functions return counts, summaries and field lists. iDigBio is a US project focused on digitizing and serving museum specimen collections on the web. See \url{https://www.idigbio.org} for information on iDigBio.
 }
 \seealso{
 Useful links:
 \itemize{
   \item \url{https://github.com/iDigBio/ridigbio}
-  \item \url{https://idigbio.github.io/ridigbio/}
   \item Report bugs at \url{https://github.com/iDigBio/ridigbio/issues}
 }
 
