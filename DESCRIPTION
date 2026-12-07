@@ -16,7 +16,7 @@ Authors@R: c(person("Francois", "Michonneau", comment="Original Author", role=c(
   person("Michelle L.", "Gaynor", role=c("ctb", "aut"),
   email="michellegaynor@ufl.edu"),
   person("Jesse Bennett", comment="Maintainer", role=c("cre"),
-  email="j3553@ufl.edu"))
+  email="jesse.alexander.bennett@gmail.com"))
 Description: An interface for searching and downloading iDigBio specimen
   and media records. Records are retrieved from the Global Biodiversity
   Information Facility (GBIF) through 'rgbif', limited to the iDigBio
