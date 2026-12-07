@@ -61,7 +61,7 @@ When fields are not specified, default columns include the following:
 
 | Column             | Description                                                                                                |
 |----------------|--------------------------------------------------------|
-| uuid               | GBIF occurrence key, <https://www.gbif.org/occurrence/> followed by the key opens the record              |
+| uuid               | GBIF occurrence key; the record is at www.gbif.org/occurrence/ followed by the key                       |
 | occurrenceid       | identifier for the occurrence, <https://rs.tdwg.org/dwc/terms/occurrenceID>                                |
 | catalognumber      | identifier for the record within the collection, <https://rs.tdwg.org/dwc/terms/catalogNumber>             |
 | family             | scientific name of the family, <https://rs.tdwg.org/dwc/terms/family>                                      |
@@ -131,7 +131,7 @@ When fields are not specified, the following columns are returned (one row per m
 | type           | media type: StillImage, Sound or MovingImage, <https://purl.org/dc/terms/type>                  |
 | mediatype      | images, sounds or video                                                                         |
 | rights         | media license, <https://purl.org/dc/terms/rights>                                               |
-| webstatement   | media license, <https://developer.adobe.com/xmp/docs/XMPNamespaces/xmpRights/>                  |
+| webstatement   | media license                                                                                   |
 | records        | GBIF occurrence key of the specimen record. Use this field to connect Record downloads with Media downloads |
 | recordset      | GBIF dataset key of the collection                                                              |
 | data.ac:accessURI, data.dcterms:* | the media fields as published to GBIF                                        |

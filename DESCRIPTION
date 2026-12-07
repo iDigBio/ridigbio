@@ -16,7 +16,7 @@ Authors@R: c(person("Francois", "Michonneau", comment="Original Author", role=c(
   person("Michelle L.", "Gaynor", role=c("ctb", "aut"),
   email="michellegaynor@ufl.edu"),
   person("Jesse Bennett", comment="Maintainer", role=c("cre"),
-  email="jesse.alexander.bennett@gmail.com"))
+  email="j3553@ufl.edu"))
 Description: An interface for searching and downloading iDigBio specimen
   and media records. Records are retrieved from the Global Biodiversity
   Information Facility (GBIF) through 'rgbif', limited to the iDigBio
@@ -24,7 +24,7 @@ Description: An interface for searching and downloading iDigBio specimen
   functions return counts, summaries and field lists. iDigBio is a US
   project focused on digitizing and serving museum specimen collections on the
   web. See <https://www.idigbio.org> for information on iDigBio.
-URL: https://github.com/iDigBio/ridigbio, https://idigbio.github.io/ridigbio/
+URL: https://github.com/iDigBio/ridigbio
 BugReports: https://github.com/iDigBio/ridigbio/issues
 Depends:
   R (>= 3.0.1)
@@ -36,8 +36,7 @@ Imports:
   leaflet,
   kableExtra,
   tidyverse,
-  cowplot,
-  rgbif
+  cowplot
 License: MIT + file LICENSE
 LazyData: true
 Suggests:

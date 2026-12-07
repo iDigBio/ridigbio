@@ -143,7 +143,7 @@ genus_changed %>%
   scroll_box(width = "100%", height = "400px")
 ```
 
-When GBIF changes or cannot match data, it records this with **issues**, which ridigbio returns in the *flags* field. We used two of these, "taxon_match_fuzzy" and "taxon_match_higherrank", to search for records at the beginning of this demo. You can learn more about GBIF issues [here](https://gbif.github.io/gbif-api-snippets/occurrence-issues-and-flags.html).
+When GBIF changes or cannot match data, it records this with **issues**, which ridigbio returns in the *flags* field. We used two of these, "taxon_match_fuzzy" and "taxon_match_higherrank", to search for records at the beginning of this demo.
 
 ## Summarize differences in the data
 

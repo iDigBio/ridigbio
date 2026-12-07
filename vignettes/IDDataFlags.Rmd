@@ -11,7 +11,7 @@ Code here written by [Erica Krimmel](https://orcid.org/0000-0003-3192-0080), and
 
 ## General Overview
 
-In this use case we look at how to search for specimen records that have a specific data quality flag. ridigbio returns GBIF's data quality "issues" in the `flags` field, and they can be searched like any other field. See [here](https://gbif.github.io/gbif-api-snippets/occurrence-issues-and-flags.html) for more information about GBIF's issues.
+In this use case we look at how to search for specimen records that have a specific data quality flag. ridigbio returns GBIF's data quality "issues" in the `flags` field, and they can be searched like any other field.
 
 In this demo we will cover how to:
 

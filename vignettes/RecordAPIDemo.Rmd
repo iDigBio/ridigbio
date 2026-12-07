@@ -10,7 +10,7 @@ vignette: >
   %\VignetteEncoding{UTF-8}
 ---
 
-Code here written by [Erica Krimmel](https://orcid.org/0000-0003-3192-0080) for a workshop at the [2020 Digital Data conference](https://www.idigbio.org/wiki/index.php/4th_Annual_Digital_Data_Conference,_Indiana_University), and updated for GBIF.
+Code here written by [Erica Krimmel](https://orcid.org/0000-0003-3192-0080) for a workshop at the 2020 Digital Data conference, and updated for GBIF.
 
 ## General Overview
 

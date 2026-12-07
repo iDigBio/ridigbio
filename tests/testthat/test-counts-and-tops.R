@@ -16,8 +16,8 @@ test_that("counts use a zero-row GBIF search", {
 
 test_that("top records nest facets in the iDigBio format", {
   facets <- list(
-    country = tibble::tibble(name = c("US", "MX"), count = c(40L, 30L)),
-    familyKey = tibble::tibble(name = "3065", count = 30L)
+    country = data.frame(name = c("US", "MX"), count = c(40L, 30L), stringsAsFactors = FALSE),
+    familyKey = data.frame(name = "3065", count = 30L, stringsAsFactors = FALSE)
   )
   calls <- local_mock_gbif(facets)
   top <- idig_top_records(rq = list(genus = "encelia"), top_fields = c("country", "family"), count = 5)
@@ -35,7 +35,7 @@ test_that("top records nest facets in the iDigBio format", {
 })
 
 test_that("top defaults to 10 scientific names", {
-  facets <- list(scientificName = tibble::tibble(name = "Encelia californica Nutt.", count = 70L))
+  facets <- list(scientificName = data.frame(name = "Encelia californica Nutt.", count = 70L, stringsAsFactors = FALSE))
   calls <- local_mock_gbif(facets)
   top <- idig_top_records()
   expect_equal(calls$args[[1]]$facetLimit, 10)
@@ -44,7 +44,7 @@ test_that("top defaults to 10 scientific names", {
 })
 
 test_that("top media counts by recordset by default", {
-  facets <- list(datasetKey = tibble::tibble(name = "abc", count = 3L))
+  facets <- list(datasetKey = data.frame(name = "abc", count = 3L, stringsAsFactors = FALSE))
   calls <- local_mock_gbif(facets)
   top <- idig_top_media(rq = list(genus = "encelia"))
   expect_equal(top$recordset$abc$itemCount, 3L)

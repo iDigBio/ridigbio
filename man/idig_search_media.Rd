@@ -37,20 +37,20 @@ defaults to "all" which is all media fields}
 \value{
 A data frame with fields requested or the following default fields:
 \itemize{
-\item{uuid: the media URL (GBIF has no separate media identifier).}
-\item{\href{https://ac.tdwg.org/termlist/#ac_accessURI}{accessuri} }
-\item{\href{https://purl.org/dc/terms/format}{format} }
-\item{\href{https://purl.org/dc/terms/type}{type}: StillImage, Sound or MovingImage.}
-\item{mediatype: images, sounds or video.}
-\item{\href{https://purl.org/dc/terms/rights}{rights}}
-\item{\href{https://developer.adobe.com/xmp/docs/XMPNamespaces/xmpRights/}{webstatement}}
-\item{records: GBIF occurrence key of the associated record; matches
-the uuid column of \\code{\\link{idig_search_records}}.}
-\item{recordset: GBIF dataset key.}
-\item{data.ac:accessURI, data.dcterms:format, data.dcterms:type,
+\item uuid: the media URL (GBIF has no separate media identifier).
+\item \href{https://ac.tdwg.org/termlist/#ac_accessURI}{accessuri}
+\item \href{https://purl.org/dc/terms/format}{format}
+\item \href{https://purl.org/dc/terms/type}{type}: StillImage, Sound or MovingImage.
+\item mediatype: images, sounds or video.
+\item \href{https://purl.org/dc/terms/rights}{rights}
+\item webstatement: media license.
+\item records: GBIF occurrence key of the associated record; matches
+the uuid column of \code{\link{idig_search_records}}.
+\item recordset: GBIF dataset key.
+\item data.ac:accessURI, data.dcterms:format, data.dcterms:type,
 data.dcterms:title, data.dcterms:description, data.dcterms:creator,
 data.dcterms:rightsHolder, data.dcterms:license, data.dcterms:references,
-data.dcterms:created: the media fields as published to GBIF.}
+data.dcterms:created: the media fields as published to GBIF.
 }
 }
 \description{

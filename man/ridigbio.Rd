@@ -9,12 +9,10 @@ Retrieve data from the iDigBio specimen data repository.
 \section{About}{
 
 
-ridigbio provides an interface to the iDigBio data API described here:
-\url{https://www.idigbio.org/wiki/index.php/IDigBio_API}. With this package
-you can retrieve specimen and media records from the iDigBio data
-repository. The iDigBio portal \url{https://portal.idigbio.org/} uses the
-same API so you should be able to retrieve the same information as shown in
-the portal.
+With this package you can retrieve iDigBio specimen and media records.
+iDigBio publishes its records to GBIF, and ridigbio searches them there
+with the rgbif package, limited to the iDigBio network, returning the same
+field names as the original iDigBio API.
 
 iDigBio contains nearly 30 million data records on museum specimens held at
 United States institutions. It also holds nearly 5 million images of these

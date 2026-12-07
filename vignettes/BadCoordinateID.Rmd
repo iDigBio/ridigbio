@@ -11,7 +11,7 @@ Code here written by [Erica Krimmel](https://orcid.org/0000-0003-3192-0080), and
 
 ## General Overview
 
-Here we explore a situation where **geographic coordinate data** from the provider was modified by the aggregator, GBIF, during its data quality processing. GBIF records each change as an "issue", which ridigbio returns in the `flags` field. See [here](https://gbif.github.io/gbif-api-snippets/occurrence-issues-and-flags.html) for more information about GBIF's issues.
+Here we explore a situation where **geographic coordinate data** from the provider was modified by the aggregator, GBIF, during its data quality processing. GBIF records each change as an "issue", which ridigbio returns in the `flags` field.
 
 In this demo we will cover how to:
 

@@ -11,7 +11,6 @@ An interface for searching and downloading iDigBio specimen and media records. R
 Useful links:
 \itemize{
   \item \url{https://github.com/iDigBio/ridigbio}
-  \item \url{https://idigbio.github.io/ridigbio/}
   \item Report bugs at \url{https://github.com/iDigBio/ridigbio/issues}
 }
 
